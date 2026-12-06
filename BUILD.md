@@ -43,12 +43,15 @@ rsync -a \
 ln -sfn rigresource.h "$BUILD/Rigresource.h"
 
 cd "$ROOT"
-patch -d "$BUILD" -p2 < patches/0001-vara-busy-on-refreshes-connectpending.patch
+# Apply ONLY 0002 (PTT bridge). Do NOT apply superseded 0001.
+patch -d "$BUILD" -p2 < patches/0002-vara-ptt-bridge-connectpending.patch
 
 cd "$BUILD"
-rm -f VARA.o
-make VARA.o CFLAGS="$CFLAGS" -j"$(nproc)"
-cc *.o $CFLAGS $LDFLAGS $LIBS -o linbpq-coexist
+# Fresh tree has no .o files — full make. (makefile target also runs sudo setcap;
+# if that fails without a password, copy the binary anyway and setcap later.)
+make -j"$(nproc)" CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS" LIBS="$LIBS" || true
+test -x linbpq
+cp -a linbpq linbpq-coexist
 cp -a linbpq-coexist "$OUT"
 (
   cd "$ROOT"

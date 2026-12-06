@@ -10,14 +10,15 @@ Live stock binary was **not** replaced.
 | **Everyday stock binary** | `/home/kg9ni/linbpq/linbpq64` — fingerprint in `pristine/` (mtime 2026-09-23, BuildID `beead073…`) | Unmodified everyday node — **do not overwrite** |
 | **Official G8BPQ git** | `origin/master` @ `228047d` — **6.0.26.1** (October 2026) | Latest published upstream; local is **not behind** |
 | **Local source branch** | `vara-eval` @ `5335a55` — **21 commits ahead** of `origin/master` | Station VARA/KEYS/web fixes (includes “keep scanner on busy channel”) |
-| **Coexist build base** | `vara-eval` @ `5335a55` + BUSY→`ConnectPending` patch | Trial only → `build/linbpq64-coexist` |
-| **Coexist trial binary** | `build/linbpq64-coexist` — built **2026-12-06** (sha256 in `build/linbpq64-coexist.sha256`) | Not running; stock still live |
+| **Coexist build base** | `vara-eval` @ `5335a55` + **patch 0002 only** (PTT→`ConnectPending` / `PTTState`) | Trial only → `build/linbpq64-coexist` |
+| **Coexist trial binary** | `build/linbpq64-coexist` — rebuilt **2026-12-06** with 0002 (sha256 in `build/linbpq64-coexist.sha256`) | **Running** via `bin/run-trial.sh` for PTT prove; stock file untouched |
 
 Why not build from bare `origin/master` alone: Ernie’s `vara-eval` already carries field VARA fixes
 (stuck BUSY, scan-on-busy permission, Data2G retries, etc.). Coexist should sit **on top of
 that**, not force a rewind. Official master is fetched and current; we are ahead, not stale.
 
-Our patch still applies to both `vara-eval` HEAD and `origin/master` VARA.c (hunk offset on master).
+Patch **0001** (BUSY→`ConnectPending`) is **superseded** — see [DESIGN.md](DESIGN.md). Apply **0002**
+on pristine upstream only (not stacked on 0001).
 
 ## RadioPost (related station apps)
 

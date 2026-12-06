@@ -60,10 +60,11 @@ Patches in this repo target the **rusty-linbpq upstream** copy first.
 
 ## Status
 
-- Design + patch: applied in isolated `work/upstream-build/` only  
-- Pristine fingerprint of stock `linbpq64`: under `pristine/` — still matches live  
-- Live stock binary: **untouched** (pid still running stock)  
-- Coexist trial binary: **built** → `build/linbpq64-coexist` (not installed / not started)
+- Design + **patch 0002** (PTT bridge): applied in isolated `work/upstream-build/` only  
+- Patch **0001** (BUSY scan lock): **superseded** after on-air trial  
+- Pristine fingerprint of stock `linbpq64`: under `pristine/` — still matches live file  
+- Live stock **file**: **untouched**; trial swap via `bin/run-trial.sh`  
+- Coexist trial binary: **rebuilt 2026-12-06 with 0002** → `build/linbpq64-coexist` (**running** for PTT prove)
 
 ## Keeping git tidy
 

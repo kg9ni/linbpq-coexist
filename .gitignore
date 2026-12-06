@@ -20,3 +20,7 @@ pristine/linbpq64
 build/linbpq64-coexist
 build/linbpq64
 build/linbpq
+
+# Trial runtime artifacts
+logs/
+*.pid

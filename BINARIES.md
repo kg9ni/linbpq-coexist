@@ -16,7 +16,7 @@ operation can run stock whenever we are not actively proving this project.
 | --- | --- | --- |
 | **Live stock (everyday)** | `/home/kg9ni/linbpq/linbpq64` | Unmodified; leave it alone |
 | **Pristine fingerprint copy** | `pristine/linbpq64` | Byte copy + checksum for restore reference |
-| **Coexist trial build** | `build/linbpq64-coexist` | Patched busy-scan-lock; built 2026-12-06; never installed as plain `linbpq64` in `~/linbpq/` |
+| **Coexist trial build** | `build/linbpq64-coexist` | Patch **0002** PTT bridge; rebuilt 2026-12-06; never installed as plain `linbpq64` in `~/linbpq/` |
 | **Coexist checksum** | `build/linbpq64-coexist.sha256` | Verify after rebuild |
 
 ## Fingerprint (captured 2026-12-06)

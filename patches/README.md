@@ -9,7 +9,7 @@ Preferred path: apply only inside an isolated tree via [BUILD.md](../BUILD.md)
 | Patch | Status |
 | --- | --- |
 | `0001-vara-busy-on-refreshes-connectpending.patch` | **Superseded** — on-air trial parked scan on band noise. See [DESIGN.md](../DESIGN.md). Marker: `0001-...patch.superseded`. |
-| `0002-vara-ptt-bridge-connectpending.patch` | **Proposed v2** — `PTT ON`/`OFF` sets `PTTState` and refreshes `ConnectPending` (like `PENDING` countdown); does **not** hook energy `BUSY ON`. Rationale vs Data2G: see [DESIGN.md](../DESIGN.md) “Gold standard — Data2G”. |
+| `0002-vara-ptt-bridge-connectpending.patch` | **Active trial (v2)** — `PTT ON`/`OFF` sets `PTTState` and refreshes `ConnectPending` (like `PENDING` countdown); does **not** hook energy `BUSY ON`. Built into `build/linbpq64-coexist` 2026-12-06. Rationale vs Data2G: see [DESIGN.md](../DESIGN.md) “Gold standard — Data2G”. |
 
 Apply **0002 on pristine upstream** (not on top of 0001). If your tree still has the 0001
 hunk on `BUSY ON`, remove it before building v2.
