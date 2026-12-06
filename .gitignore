@@ -1,0 +1,22 @@
+*~
+*.a
+*.bak
+.DS_Store
+.env
+*.log
+*.o
+*.d
+*.so
+*.map
+output.map
+
+# Disposable isolated build trees (never commit patched upstream copies)
+work/
+
+# Binaries stay on disk; keep checksums and docs in git
+linbpq
+linbpq-coexist
+pristine/linbpq64
+build/linbpq64-coexist
+build/linbpq64
+build/linbpq

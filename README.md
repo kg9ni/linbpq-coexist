@@ -1,0 +1,68 @@
+# linbpq-coexist (KG9NI OptiPlex)
+
+Local project to make **linbpq’s HF scan** cooperate with **RadioPost** (client and
+Gateway) on a shared radio — by specializing the **VARA modem driver**, not by
+abandoning either stack.
+
+**Hard ops rules:**
+
+- Do not restart, stop, or reconnect live linbpq, aetherd, or other modems while traffic
+  may be active unless Ernie explicitly asks.
+- **Always keep an unmodified stock `linbpq64`.** Everyday operation uses
+  `/home/kg9ni/linbpq/linbpq64`. Coexist builds go only to `build/linbpq64-coexist` and
+  must **never** overwrite the live stock path. See [BINARIES.md](BINARIES.md).
+
+## Why this project (separate from RadioPost-gateway)
+
+| Project | Focus |
+| --- | --- |
+| `RadioPost-gateway` | Gateway setup, target model, interim Aether lease sidecars |
+| **`linbpq-coexist`** | Local linbpq/VARA behavior: park scan when the modem says busy |
+
+Gateway target ([TARGET.md](/home/kg9ni/RadioPost-gateway/TARGET.md)): always-on Gateway
+Listening + always-scanning linbpq; hold only when RadioPost traffic needs the radio.
+Aether early-`radio.hold` is one unlock. **This project is the other:** teach linbpq to
+treat **`BUSY ON`** like **`PENDING`** for scan lock — on **every VARA-driver port**.
+
+## Extensibility (not Aether-only)
+
+On this station, PORT 4 Mercury, PORT 5 Aether, PORT 7/9 Data2G all use linbpq’s
+**`DRIVER=VARA`**. The change belongs in [`VARA.c`](../projects/rusty-linbpq/upstream/VARA.c)
+so **any** VARA-style host (Aether, Mercury, Data2G, classic VARA) that emits
+`BUSY ON` / `BUSY OFF` parks RIGCONTROL the same way.
+
+Aether-only sidecars stay interim. A VARA-driver scan lock is the longer-term linbpq side.
+
+## Source of truth for the C code
+
+Reference tree (do not confuse with the live node binary):
+
+- `/home/kg9ni/projects/rusty-linbpq/upstream/` — G8BPQ linbpq sources (GPL-3)
+- Live node: `/home/kg9ni/linbpq/` (config + running `linbpq64`)
+
+Patches in this repo target the **rusty-linbpq upstream** copy first.
+
+## Docs
+
+| Doc | What |
+| --- | --- |
+| [BINARIES.md](BINARIES.md) | Stock vs coexist paths; never overwrite live |
+| [VERSIONS.md](VERSIONS.md) | Freshness baseline before rebuilds |
+| [BUILD.md](BUILD.md) | Isolated rebuild steps → `build/linbpq64-coexist` |
+| [DESIGN.md](DESIGN.md) | BUSY→scan-lock design, ripples, non-goals |
+| [PROVE.md](PROVE.md) | Quiet-window proves (trial binary only) |
+| [RELATIONSHIP.md](RELATIONSHIP.md) | RadioPost client lease + Gateway + this change |
+| [patches/](patches/) | Proposed diffs (not applied to live node by default) |
+
+## Status
+
+- Design + patch: applied in isolated `work/upstream-build/` only  
+- Pristine fingerprint of stock `linbpq64`: under `pristine/` — still matches live  
+- Live stock binary: **untouched** (pid still running stock)  
+- Coexist trial binary: **built** → `build/linbpq64-coexist` (not installed / not started)
+
+## Keeping git tidy
+
+Commit here after patch, doc, or fingerprint changes. Do **not** commit into
+`rusty-linbpq/upstream` for this work — the patch file in `patches/` is the
+source of truth. `work/` and the trial binary stay untracked (see `.gitignore`).

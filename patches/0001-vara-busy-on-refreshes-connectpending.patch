@@ -1,0 +1,16 @@
+--- a/upstream/VARA.c
++++ b/upstream/VARA.c
+@@ -2373,6 +2373,13 @@
+ 
+ 		TNC->BusyonTime = GetTickCount();
+ 
++		/* KG9NI linbpq-coexist: park RIGCONTROL across BUSY gaps the same way
++		   PENDING does. Control-API programs (RadioPost) often show up as BUSY
++		   rather than PENDING; without ConnectPending the dial can step between
++		   TX bursts. Applies to every DRIVER=VARA port (Aether, Mercury, Data2G, ...). */
++		TNC->ConnectPending = 6;				/* same as PENDING - scan intervals */
++		DebugprintfModem(TNC, "BUSY ON (scan lock ConnectPending=6)");
++
+ 		MySetWindowText(TNC, TNC->xIDC_CHANSTATE, "Busy");
+ 		strcpy(TNC->WEB_CHANSTATE, "Busy");
+ 
