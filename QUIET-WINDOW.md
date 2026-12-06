@@ -66,7 +66,9 @@ linbpq of any flavor (stock or trial) must run in a **visible** terminal
 window so you can see status/log lines — the same way you normally start
 it from the command line. `bin/run-trial.sh` opens a new **xfce4-terminal**
 for start and for restore-on-stop. Do **not** background with `nohup`
-(that hides the window).
+(that hides the window). Before each new launch it **closes** leftover
+windows titled **linbpq stock** / **linbpq trial (coexist)** so dead ones
+do not pile up.
 
 ## Swap to the trial binary
 
