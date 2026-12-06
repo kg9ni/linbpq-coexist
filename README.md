@@ -11,6 +11,10 @@ abandoning either stack.
 - **Always keep an unmodified stock `linbpq64`.** Everyday operation uses
   `/home/kg9ni/linbpq/linbpq64`. Coexist builds go only to `build/linbpq64-coexist` and
   must **never** overwrite the live stock path. See [BINARIES.md](BINARIES.md).
+- **Always a visible terminal.** Stock or trial linbpq must run in an open
+  window (xfce4-terminal) so status/log lines stay on screen — never
+  background with `nohup`. `bin/run-trial.sh` opens that window on start and
+  when restoring stock on stop.
 
 ## Why this project (separate from RadioPost-gateway)
 

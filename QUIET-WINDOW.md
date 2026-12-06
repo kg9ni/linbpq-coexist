@@ -60,15 +60,22 @@ pkill -f watch_gateway_hold.py || true
 
 Leave the client lease helpers alone unless Ernie asks otherwise.
 
+## Visible terminal (always)
+
+linbpq of any flavor (stock or trial) must run in a **visible** terminal
+window so you can see status/log lines — the same way you normally start
+it from the command line. `bin/run-trial.sh` opens a new **xfce4-terminal**
+for start and for restore-on-stop. Do **not** background with `nohup`
+(that hides the window).
+
 ## Swap to the trial binary
 
 ```bash
 /home/kg9ni/linbpq-coexist/bin/run-trial.sh start
 ```
 
-Success: it prints that stock stopped and the trial binary is running, and
-`ps` shows `linbpq64-coexist`.
-
+Success: a new terminal titled **linbpq trial (coexist)** appears with the
+usual status lines, stock has stopped, and `ps` shows `linbpq64-coexist`.
 ## What to watch (the PTT prove)
 
 1. Confirm FLRig / the radio **is scanning** again (dial stepping) while quiet.
@@ -87,8 +94,8 @@ Success: it prints that stock stopped and the trial binary is running, and
 /home/kg9ni/linbpq-coexist/bin/run-trial.sh stop
 ```
 
-Success: stock `/home/kg9ni/linbpq/linbpq64` is running again, and:
-
+Success: a new terminal titled **linbpq stock** appears with the usual
+status lines, stock `/home/kg9ni/linbpq/linbpq64` is running again, and:
 ```bash
 sha256sum -c /home/kg9ni/linbpq-coexist/pristine/live-path.sha256
 ```

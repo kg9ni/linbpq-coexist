@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Start or stop the coexist trial binary. Never overwrites stock linbpq64.
+# Always opens linbpq in a visible xfce4-terminal (never nohup / headless).
 set -euo pipefail
 
 ROOT=/home/kg9ni/linbpq-coexist
 BPQ_DIR=/home/kg9ni/linbpq
 STOCK="$BPQ_DIR/linbpq64"
 TRIAL="$ROOT/build/linbpq64-coexist"
-LOG="$ROOT/logs/trial-run.log"
+TERM_BIN="${TERM_BIN:-xfce4-terminal}"
+DISPLAY_VAL="${DISPLAY:-:0.0}"
 
 usage() {
   echo "Usage: $0 {start|stop|status}"
@@ -21,6 +23,30 @@ stock_running() {
 
 trial_running() {
   pgrep -f '/home/kg9ni/linbpq-coexist/build/linbpq64-coexist' >/dev/null 2>&1
+}
+
+# Open linbpq in a new visible terminal; hold open after exit so crash text stays.
+launch_in_terminal() {
+  local title="$1"
+  local binary="$2"
+  local cmd
+
+  if ! command -v "$TERM_BIN" >/dev/null 2>&1; then
+    echo "Need $TERM_BIN for a visible linbpq window (station default)." >&2
+    exit 1
+  fi
+
+  # Run from BPQ_DIR; keep the window after exit so Ernie can read crash text.
+  # Prefer --hold; also pause on Enter as a second safety net.
+  cmd=$(printf 'cd %q && %q; echo; read -r -p "linbpq exited — press Enter to close… " _' \
+    "$BPQ_DIR" "$binary")
+
+  DISPLAY="$DISPLAY_VAL" "$TERM_BIN" \
+    --title="$title" \
+    --working-directory="$BPQ_DIR" \
+    --hold \
+    -e "bash -lc $(printf '%q' "$cmd")" &
+  disown || true
 }
 
 status() {
@@ -76,19 +102,14 @@ if [[ "$cmd" == start ]]; then
     echo "Stock stopped."
   fi
 
-  echo "Starting trial binary from $BPQ_DIR ..."
-  (
-    cd "$BPQ_DIR"
-    nohup "$TRIAL" >>"$LOG" 2>&1 &
-    echo $! >"$ROOT/logs/trial.pid"
-  )
+  echo "Starting trial binary in a visible terminal from $BPQ_DIR ..."
+  launch_in_terminal "linbpq trial (coexist)" "$TRIAL"
   sleep 1
   if trial_running; then
     echo "Trial running: pid $(pgrep -n -f 'linbpq64-coexist')"
-    echo "Log: $LOG"
+    echo "Watch the xfce4-terminal window titled: linbpq trial (coexist)"
   else
-    echo "Trial did not stay up — see $LOG" >&2
-    tail -n 40 "$LOG" >&2 || true
+    echo "Trial did not stay up — check the terminal window (held open on exit)." >&2
     exit 1
   fi
   status
@@ -115,17 +136,14 @@ if stock_running; then
   exit 0
 fi
 
-echo "Starting stock linbpq64..."
-(
-  cd "$BPQ_DIR"
-  nohup "$STOCK" >>"$ROOT/logs/stock-restart.log" 2>&1 &
-)
+echo "Starting stock linbpq64 in a visible terminal..."
+launch_in_terminal "linbpq stock" "$STOCK"
 sleep 1
 if stock_running; then
   echo "Stock running: pid $(pgrep -n -f '/home/kg9ni/linbpq/linbpq64')"
+  echo "Watch the xfce4-terminal window titled: linbpq stock"
 else
-  echo "Stock did not stay up — see $ROOT/logs/stock-restart.log" >&2
-  tail -n 40 "$ROOT/logs/stock-restart.log" >&2 || true
+  echo "Stock did not stay up — check the terminal window (held open on exit)." >&2
   exit 1
 fi
 sha256sum -c "$ROOT/pristine/live-path.sha256"
