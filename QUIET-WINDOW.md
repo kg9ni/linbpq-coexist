@@ -18,10 +18,13 @@ start the trial copy, watch the dial, then put everyday linbpq back.
 ## Current status (2026-12-06)
 
 - Stock fingerprint: still OK (`pristine/live-path.sha256`).
-- Trial binary: **running** (patch **0002** only).
-- Dial: **stepping** when quiet (no more `BUSY ON (scan lock…)` spam).
-- **Next prove:** Ernie causes a short outbound that keys **PTT** and watches
-  whether the dial **parks between bursts**, then resumes when quiet again.
+- Stock linbpq64: **restored and running** after the quiet-band check
+  (`bin/run-trial.sh stop`; fingerprint OK).
+- Quiet-band check (**P2**): **PASSED** — dial **steps** when quiet; **no**
+  `BUSY ON (scan lock…)` pin from band energy alone (0002 behavior).
+- PTT mid-session prove (**P3**): **PENDING** until a real TX / session window
+  with actual PTT traffic (little HF traffic right now; nothing to evaluate
+  the bridge against yet).
 
 ## Before the swap (one-time after each rebuild)
 

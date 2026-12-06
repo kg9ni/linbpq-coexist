@@ -33,9 +33,12 @@ With the **0002** trial binary running:
 1. Confirm RIGCONTROL is scanning on an HF VARA port (e.g. PORT 5 Aether).
 2. Observe normal band **BUSY ON** / **BUSY OFF** energy blips in NodeDebuglog.
 3. Success: **no** `BUSY ON (scan lock ConnectPending=6)` lines; dial **still steps** when quiet.
-4. (Status 2026-12-06: **passed** after swap to 0002.)
+4. (Status 2026-12-06: **PASSED** — dial steps; no BUSY scan-lock pin. Stock restored after check.)
 
 ## P3 — PTT parks dial between bursts (main prove)
+
+**Status 2026-12-06: PENDING** — quiet band / little HF traffic; needs a real
+TX or session window with PTT ON/OFF before we can judge the bridge.
 
 1. Confirm dial is stepping while quiet.
 2. Ernie starts a **short outbound** that keys PTT (RadioPost client send, or any
