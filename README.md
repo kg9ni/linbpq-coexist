@@ -16,6 +16,20 @@ abandoning either stack.
   background with `nohup`. `bin/run-trial.sh` opens that window on start and
   when restoring stock on stop.
 
+## VARA second door (desk-clerk)
+
+One-plug modems (Mercury, Data2G, …) cannot dual-wait like Aether. This repo now includes
+a **station second-door clerk**: linbpq and RadioPost both attach to local faces; the clerk
+owns the real modem. Design: [SECOND-DOOR.md](SECOND-DOOR.md). Prove:
+[PROVE-SECOND-DOOR.md](PROVE-SECOND-DOOR.md). Trial wiring: [clerk/TRIAL-WIRING.md](clerk/TRIAL-WIRING.md).
+
+```bash
+/home/kg9ni/linbpq-coexist/bin/start-vara-second-door.sh mercury   # visible terminal
+/home/kg9ni/linbpq-coexist/bin/prove-second-door-dual-attach.sh mercury
+```
+
+Profiles for Data2G / OpenNMS / ION: [clerk/profiles.json](clerk/profiles.json).
+
 ## Why this project (separate from RadioPost-gateway)
 
 | Project | Focus |

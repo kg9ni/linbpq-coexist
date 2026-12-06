@@ -1,0 +1,52 @@
+{
+  "mercury": {
+    "label": "Mercury",
+    "modem_cmd": "127.0.0.1:8300",
+    "modem_data": "127.0.0.1:8301",
+    "bpq_cmd": "127.0.0.1:18300",
+    "bpq_data": "127.0.0.1:18301",
+    "rp_cmd": "127.0.0.1:28300",
+    "rp_data": "127.0.0.1:28301",
+    "rp_scheme": "mercury",
+    "bpq_callsigns": ["KG9NI-1"],
+    "rp_callsigns": ["KG9NI-2", "KG9NI"],
+    "status_log_dir": "/home/kg9ni/mercury/logs"
+  },
+  "data2g-beta1": {
+    "label": "Data2G beta1",
+    "modem_cmd": "127.0.0.1:9200",
+    "modem_data": "127.0.0.1:9201",
+    "bpq_cmd": "127.0.0.1:19200",
+    "bpq_data": "127.0.0.1:19201",
+    "rp_cmd": "127.0.0.1:29200",
+    "rp_data": "127.0.0.1:29201",
+    "rp_scheme": "data2g",
+    "bpq_callsigns": ["KG9NI-1"],
+    "rp_callsigns": ["KG9NI-2", "KG9NI"]
+  },
+  "opennms": {
+    "label": "OpenNMS/VARA",
+    "modem_cmd": "127.0.0.1:9300",
+    "modem_data": "127.0.0.1:9301",
+    "bpq_cmd": "127.0.0.1:19300",
+    "bpq_data": "127.0.0.1:19301",
+    "rp_cmd": "127.0.0.1:29300",
+    "rp_data": "127.0.0.1:29301",
+    "rp_scheme": "vara-hf",
+    "bpq_callsigns": ["KG9NI-1"],
+    "rp_callsigns": ["KG9NI-2", "KG9NI"]
+  },
+  "ion": {
+    "label": "ION HF",
+    "modem_cmd": "127.0.0.1:8700",
+    "modem_data": "127.0.0.1:8701",
+    "bpq_cmd": "127.0.0.1:18700",
+    "bpq_data": "127.0.0.1:18701",
+    "rp_cmd": "127.0.0.1:28700",
+    "rp_data": "127.0.0.1:28701",
+    "rp_scheme": "vara-hf",
+    "bpq_callsigns": ["KG9NI-1"],
+    "rp_callsigns": ["KG9NI-2", "KG9NI"],
+    "notes": "RP Modem scheme TBD when an ION adapter exists; face is still VARA-shaped."
+  }
+}
