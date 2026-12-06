@@ -21,15 +21,18 @@ abandoning either stack.
 
 Gateway target ([TARGET.md](/home/kg9ni/RadioPost-gateway/TARGET.md)): always-on Gateway
 Listening + always-scanning linbpq; hold only when RadioPost traffic needs the radio.
-Aether early-`radio.hold` is one unlock. **This project is the other:** teach linbpq to
-treat **`BUSY ON`** like **`PENDING`** for scan lock — on **every VARA-driver port**.
+Aether early-`radio.hold` is one unlock. **This project is the linbpq half:** extend
+VARA scan-lock so **`PTT ON`/`OFF`** can bridge TX gaps (patch v2), while **`PENDING`**
+(from inbound calls or `radio.hold`) stays the intentional lock. Unconditional
+**`BUSY ON`** scan lock (trial patch 0001) was **withdrawn** — see [DESIGN.md](DESIGN.md).
 
 ## Extensibility (not Aether-only)
 
 On this station, PORT 4 Mercury, PORT 5 Aether, PORT 7/9 Data2G all use linbpq’s
 **`DRIVER=VARA`**. The change belongs in [`VARA.c`](../projects/rusty-linbpq/upstream/VARA.c)
 so **any** VARA-style host (Aether, Mercury, Data2G, classic VARA) that emits
-`BUSY ON` / `BUSY OFF` parks RIGCONTROL the same way.
+`PENDING` and (proposed) `PTT`-bridged `ConnectPending` share one driver rule across ports.
+Energy `BUSY` alone is not enough on Aether.
 
 Aether-only sidecars stay interim. A VARA-driver scan lock is the longer-term linbpq side.
 
@@ -51,6 +54,7 @@ Patches in this repo target the **rusty-linbpq upstream** copy first.
 | [BUILD.md](BUILD.md) | Isolated rebuild steps → `build/linbpq64-coexist` |
 | [DESIGN.md](DESIGN.md) | BUSY→scan-lock design, ripples, non-goals |
 | [PROVE.md](PROVE.md) | Quiet-window proves (trial binary only) |
+| [QUIET-WINDOW.md](QUIET-WINDOW.md) | Plain-language trial swap steps |
 | [RELATIONSHIP.md](RELATIONSHIP.md) | RadioPost client lease + Gateway + this change |
 | [patches/](patches/) | Proposed diffs (not applied to live node by default) |
 

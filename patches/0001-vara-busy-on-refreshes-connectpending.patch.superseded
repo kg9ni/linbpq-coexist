@@ -1,0 +1,12 @@
+# Superseded — do not apply with 0002 trial plan
+
+Patch 0001 set ConnectPending=6 on every host `BUSY ON`.
+
+**On-air trial (2026-12):** With patch 0001 only, Aether’s level-based busy detector
+emits frequent short `BUSY ON`/`BUSY OFF` pairs on a normal HF band even when no
+RadioPost session is running. Each `BUSY ON` refreshed `ConnectPending`, so
+RIGCONTROL scan **never stepped** — worse than stock.
+
+Keep this file for history. Use `0002-vara-ptt-bridge-connectpending.patch` against
+**pristine** upstream instead (no 0001). To rebuild from a tree that still has 0001,
+revert the BUSY ON hunk first, then apply 0002.

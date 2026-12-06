@@ -1,0 +1,27 @@
+--- a/upstream/VARA.c
++++ b/upstream/VARA.c
+@@ -2326,6 +2326,13 @@
+ 
+ 		TNC->Busy = TNC->BusyHold * 10;				// BusyHold  delay
+ 
++
++		/* KG9NI linbpq-coexist v2: bridge scan gaps between modem TX bursts without
++		   tying scan lock to energy-detector BUSY (see DESIGN.md). Match ARDOP:
++		   PTTState so case-6 scan hold works with PTT FLRIG during key-down. */
++		TNC->PTTState = TRUE;
++		TNC->ConnectPending = 6;				/* same counter as PENDING */
++
+ 		TNC->PTTonTime = GetTickCount();
+ 
+ 		// Cancel Busy timer (stats include ptt on time in port active)
+@@ -2345,6 +2352,10 @@
+ 	{
+ //		Debugprintf("PTT Off");
+ 
++
++		TNC->PTTState = FALSE;
++		/* Refresh pending bridge after each burst; countdown expires if session ends. */
++		TNC->ConnectPending = 6;
+ 		if (TNC->PTTonTime)
+ 		{
+ 			TNC->PTTActivemS += (GetTickCount() - TNC->PTTonTime);
