@@ -947,7 +947,22 @@ class Clerk:
                 await client.send_cmd_line(msg)
 
     async def _refresh_listen(self) -> None:
-        want = self.bpq.listen_wanted or self._any_rp_listen()
+        # When BPQ is attached and has asked for LISTEN OFF (scan step or outbound
+        # forward prep), do not keep the real modem listening just because Gateway
+        # or P2P still want listen. That OR kept Data2G in LISTEN during a Port 9
+        # BBS forward → BusyHold forever, never CONNECT (2026-12-07 KC9MTP).
+        rp_listen = self._any_rp_listen()
+        if self.bpq.cmd_up and not self.bpq.listen_wanted:
+            want = False
+            if rp_listen:
+                LOG.info(
+                    "BPQ LISTEN OFF vetoes RP listen (bpq_up=%s rp_listen=%s owner=%s)",
+                    self.bpq.cmd_up,
+                    rp_listen,
+                    self.owner or "-",
+                )
+        else:
+            want = self.bpq.listen_wanted or rp_listen
         # linbpq often toggles Listen around BW changes. Applying LISTEN OFF to the
         # real modem while a session is up makes opennmsmodem/VARA close the link
         # (seen as Listen(false) → Closing mid-CONNECTED).
@@ -958,7 +973,7 @@ class Clerk:
                 "skip LISTEN OFF while session owner=%s (bpq_listen=%s rp_listen=%s)",
                 self.owner,
                 self.bpq.listen_wanted,
-                self._any_rp_listen(),
+                rp_listen,
             )
             return
         await self._modem_send_line("LISTEN ON" if want else "LISTEN OFF")

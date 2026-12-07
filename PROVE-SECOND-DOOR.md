@@ -147,3 +147,15 @@ their CONNECT returns `BUSY`. **Only one TX owner.**
 
 Docs: [NIRVANA.md](NIRVANA.md), [clerk/EVERYDAY-WIRING.md](clerk/EVERYDAY-WIRING.md).
 
+## N — Port 9 BusyHold + BPQ LISTEN OFF veto (2026-12-07)
+
+BBS forward Msg 933 → KC9MTP on Port 9 (Data2G clerk) did `ATT` / dial / `BW2300`,
+then sat **In Use by KG9NI-1** + **BusyHold** and never `CONNECT`. Clerk log: BPQ
+`LISTEN OFF` while Gateway RP still wanted listen; `_refresh_listen` OR kept modem
+`LISTEN ON`. Data2G BUSY flaps → forward stuck. Cleared by linbpq restart.
+
+**Clerk harden:** while BPQ face is connected and `listen_wanted` is false, modem
+listen follows BPQ only (RP Gateway/P2P cannot override). Mid-session `owner` still
+skips applying LISTEN OFF to the modem. See `_refresh_listen` in
+`clerk/vara_second_door.py`.
+
