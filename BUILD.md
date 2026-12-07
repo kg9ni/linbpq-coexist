@@ -43,8 +43,11 @@ rsync -a \
 ln -sfn rigresource.h "$BUILD/Rigresource.h"
 
 cd "$ROOT"
-# Apply ONLY 0002 (PTT bridge). Do NOT apply superseded 0001.
+# Apply 0002 (PTT bridge) + 0003 (web Abort Actions) + 0004 (connect-fail ReportDISC).
+# Do NOT apply superseded 0001.
 patch -d "$BUILD" -p2 < patches/0002-vara-ptt-bridge-connectpending.patch
+python3 bin/apply-patch-0003-menubit.py "$BUILD/VARA.c"
+python3 bin/apply-patch-0004-connect-fail-reportdisc.py "$BUILD/VARA.c"
 
 cd "$BUILD"
 # Fresh tree has no .o files — full make. (makefile target also runs sudo setcap;

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Cancel Forward (Abort)
+Comment=Abort a stuck linbpq VARA forward without restarting the node
+Exec=xdg-open http://127.0.0.1:8080/cancel-forward.html
+Icon=process-stop
+Terminal=false
+StartupNotify=true
+Categories=Network;HamRadio;
+Keywords=KG9NI;linbpq;abort;forward;BusyHold;

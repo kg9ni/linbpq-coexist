@@ -30,6 +30,11 @@ owns the real modem. Design: [SECOND-DOOR.md](SECOND-DOOR.md). Prove:
 
 Profiles for Data2G / OpenNMS / ION: [clerk/profiles.json](clerk/profiles.json).
 
+Stuck forward / BusyHold on a VARA port: abort from the web helper (stock, no
+restart) — [CANCEL-FORWARD.md](CANCEL-FORWARD.md) →
+`http://127.0.0.1:8080/cancel-forward.html`. Trial patch **0003** also unhides
+the Actions menu on `linbpq64-coexist` port pages.
+
 ## Why this project (separate from RadioPost-gateway)
 
 | Project | Focus |

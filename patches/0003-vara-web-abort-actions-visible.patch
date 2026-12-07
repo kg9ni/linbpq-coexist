@@ -1,0 +1,25 @@
+From: KG9NI station notes
+Subject: [PATCH] VARA web: show Abort Actions menu (unhide Menubit)
+
+Everyday stock keeps Actions hidden. This trial change removes the HTML
+`hidden` attributes so Abort Session / Kill TNC show on VARA Device /
+Port pages when running linbpq64-coexist.
+
+`upstream/VARA.c` uses CRLF line endings, so do **not** rely on `patch(1)`
+for this hunk. During an isolated rebuild, run:
+
+  python3 bin/apply-patch-0003-menubit.py work/upstream-build/VARA.c
+
+(BUILD.md already does that after patch 0002.)
+
+Everyday cancel without swapping binaries: see CANCEL-FORWARD.md
+(http://127.0.0.1:8080/cancel-forward.html).
+
+No attribution or credit needed if anyone else finds this useful.
+
+Logical change in VARA.c Menubit[]:
+
+  - <span hidden class='dropdown' ...>
+  - <button hidden class='dropbtn'>Actions</button>
+  + <span class='dropdown' ...>
+  + <button class='dropbtn'>Actions</button>

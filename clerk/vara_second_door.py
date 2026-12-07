@@ -821,6 +821,12 @@ class Clerk:
                     await self._clear_owner("modem-wrong-before-connect")
             return
 
+        # REGISTERED is MYCALL housekeeping. After a failed BPQ outbound, stock
+        # linbpq can leave the port Attached; fanout of REGISTERED then lands in
+        # the BBS forward script and the session never drops (Mercury 2026-12-07).
+        if upper.startswith("REGISTERED"):
+            return
+
         await self._fanout_cmd(line)
 
     async def _on_connected(self, line: str, m: re.Match) -> None:

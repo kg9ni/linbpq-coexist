@@ -1,0 +1,19 @@
+From: KG9NI station notes
+Subject: [PATCH] VARA: ReportDISC when outbound CONNECT fails
+
+Stock behavior: if the modem returns DISCONNECTED while Connecting (or the
+channel-busy wait times out), VARA.c reports Failure to the BBS but leaves
+the port Attached with WEB_TNCSTATE "In Use by …" and never sets ReportDISC.
+The forward session can sit forever; Channel State then shows BusyHold from
+band noise. Abort/PortAction cannot clear it when the TCP link to the clerk
+is fine but the attach is wedged.
+
+Field note 2026-12-07 Port 4 Mercury → K7EK: ~5 min CALL retries, modem
+DISCONNECTED, clerk cleared owner, BBS never detached until linbpq restart.
+
+Coexist fix (apply with bin/apply-patch-0004-connect-fail-reportdisc.py —
+VARA.c is CRLF): set Streams[0].ReportDISC = TRUE on both failure paths so
+the node drops the attach and CheckForDetach / CloseComplete can free the
+port.
+
+No attribution or credit needed if anyone else finds this useful.
