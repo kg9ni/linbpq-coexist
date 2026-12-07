@@ -137,10 +137,11 @@ their CONNECT returns `BUSY`. **Only one TX owner.**
 | Clerks on mercury/data2g/opennms/ion | ESTAB modem↔clerk, linbpq↔BPQ face |
 | Port 7 | linbpq on 8600 only (no RP) |
 | Gateway More modems | all four clerk URLs + Aether 8915; Listening KG9NI-2 |
-| P2P windows | one per clerk face, Listening KG9NI, companion off |
-| Inbound KG9NI-1 | linbpq |
+| P2P windows | one per clerk face, Listening KG9NI-3, companion off |
+| Inbound KG9NI-1 | linbpq BBS |
+| Inbound KG9NI | linbpq (legacy terminal path) |
 | Inbound KG9NI-2 | Gateway |
-| Inbound KG9NI | that modem’s P2P client |
+| Inbound KG9NI-3 | that modem’s P2P client |
 | Air | only the owner keys |
 
 Docs: [NIRVANA.md](NIRVANA.md), [clerk/EVERYDAY-WIRING.md](clerk/EVERYDAY-WIRING.md).

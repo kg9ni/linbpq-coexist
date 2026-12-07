@@ -66,7 +66,7 @@ def main() -> int:
     print(f"PASS: two RP clients attached on {args.rp}")
 
     send(gw, "gw", "MYCALL KG9NI-2")
-    send(p2p, "p2p", "MYCALL KG9NI")
+    send(p2p, "p2p", "MYCALL KG9NI-3")
     time.sleep(0.3)
     print("gw  ←", recv_lines(gw, 0.4))
     print("p2p ←", recv_lines(p2p, 0.4))

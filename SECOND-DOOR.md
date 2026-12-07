@@ -29,7 +29,7 @@ clerk BPQ faces; restore scripts roll back to stock modem ports.
 | Face | Clients | Role |
 | --- | --- | --- |
 | BPQ | one (linbpq) | `KG9NI-1` |
-| RP | up to 3 | Gateway `KG9NI-2` + P2P client `KG9NI` (and spare) |
+| RP | up to 3 | Gateway `KG9NI-2` + P2P client `KG9NI-3` (and spare) |
 
 `MYCALL` on the modem is the **union** of BPQ + all RP clients. `LISTEN ON` if any face
 wants listen.
@@ -40,7 +40,8 @@ wants listen.
 | --- | --- |
 | `KG9NI-1` | linbpq (BPQ) |
 | `KG9NI-2` | RadioPost Gateway (RP client that registered it) |
-| `KG9NI` | RadioPost P2P client window for that modem |
+| `KG9NI-3` | RadioPost P2P client window for that modem |
+| `KG9NI` | linbpq (legacy terminal / KEYS-style path; not RadioPost) |
 | Unclear | Prefer BPQ; log |
 
 Outbound: whoever sent `CONNECT` owns TX until disconnect/abort. Other BPQ/RP clients

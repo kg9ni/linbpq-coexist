@@ -6,9 +6,10 @@ owner + INTERLOCK).
 
 | Called | Answers |
 | --- | --- |
-| `KG9NI-1` | linbpq |
+| `KG9NI-1` | linbpq BBS |
+| `KG9NI` | linbpq (legacy terminal / KEYS-style path) |
 | `KG9NI-2` | RadioPost Gateway (More modems includes clerk faces) |
-| `KG9NI` | RadioPost **client** Listen window for that modem |
+| `KG9NI-3` | RadioPost **client** Listen for P2P window for that modem |
 
 ## Pieces
 

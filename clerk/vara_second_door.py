@@ -34,9 +34,22 @@ CONNECTED_ONE_RE = re.compile(r"^CONNECTED\s+(\S+)\s*$", re.IGNORECASE)
 MERCURY_CALL_HELD_RE = re.compile(
     r"CALL held?:\s*(.+)$", re.IGNORECASE
 )
+# linbpq's VARA driver often ships session bytes as a quoted line on the *command*
+# port (`"text"`). Real VARA accepts that; opennmsmodem answers WRONG and expects
+# those bytes on the data port instead.
+VARA_QUOTED_CMD_RE = re.compile(r'^"(.*)"$')
 PTT_HELD_GRACE_S = 3.0
 # Gateway + P2P (+ spare) on one RP face.
 MAX_RP_CLIENTS = 3
+
+
+def vara_quoted_payload(line: str) -> Optional[str]:
+    """Return payload if `line` is a VARA-style quoted cmd, else None."""
+    m = VARA_QUOTED_CMD_RE.match(line.strip())
+    if not m:
+        return None
+    # VARA doubles a quote inside the payload as ""
+    return m.group(1).replace('""', '"')
 
 
 def parse_hostport(s: str) -> tuple[str, int]:
@@ -194,6 +207,13 @@ class Clerk:
         self._awaiting_ptt_owner: Optional[str] = None
         self._call_held_announced = False
         self._ptt_watch_task: Optional[asyncio.Task] = None
+        # Last inbound + live session summary for the modem-status lamp window.
+        self.last_inbound: Optional[dict] = None
+        self.session: Optional[dict] = None
+        self._status_path = (
+            Path(__file__).resolve().parent.parent / "logs" / "clerk-face"
+            / f"{self.profile.name}.json"
+        )
 
     def _rp_by_id(self, cid: int) -> Optional[RpClient]:
         for c in self.rp_clients:
@@ -221,6 +241,10 @@ class Clerk:
             self._tasks.append(
                 asyncio.create_task(self._watch_status_log(), name="status-log")
             )
+        self._tasks.append(
+            asyncio.create_task(self._status_publish_loop(), name="status-publish")
+        )
+        self._publish_status()
         LOG.info(
             "clerk up profile=%s modem=%s bpq=%s rp=%s (%s://%s) max_rp=%s",
             self.profile.name,
@@ -231,6 +255,55 @@ class Clerk:
             self.profile.rp_cmd,
             MAX_RP_CLIENTS,
         )
+
+    def _publish_status(self) -> None:
+        """Write a tiny JSON snapshot for the KG9NI modem lamp window."""
+        try:
+            self._status_path.parent.mkdir(parents=True, exist_ok=True)
+            rp = []
+            for c in self.rp_clients:
+                if not c.cmd_up:
+                    continue
+                rp.append(
+                    {
+                        "cid": c.cid,
+                        "listen": c.listen_wanted,
+                        "mycalls": list(c.mycalls),
+                    }
+                )
+            owner = self.owner or "-"
+            if isinstance(owner, str) and owner.startswith("rp:"):
+                cid = self._parse_rp_owner()
+                client = self._rp_by_id(cid) if cid is not None else None
+                calls = ",".join(client.mycalls) if client and client.mycalls else owner
+                owner_disp = f"rp:{calls or owner}"
+            else:
+                owner_disp = owner
+            payload = {
+                "profile": self.profile.name,
+                "label": self.profile.label,
+                "ts": datetime.now().strftime("%H:%M:%S"),
+                "owner": owner_disp,
+                "bpq_up": self.bpq.cmd_up,
+                "bpq_listen": self.bpq.listen_wanted,
+                "rp": rp,
+                "rp_listen": any(x.get("listen") for x in rp),
+                "modem_up": self.modem_cmd_w is not None
+                and not self.modem_cmd_w.is_closing(),
+                "session": self.session,
+                "last_inbound": self.last_inbound,
+            }
+            self._status_path.write_text(json.dumps(payload, indent=None) + "\n")
+        except OSError as err:
+            LOG.debug("status publish failed: %s", err)
+
+    async def _status_publish_loop(self) -> None:
+        while not self._stop.is_set():
+            self._publish_status()
+            try:
+                await asyncio.wait_for(self._stop.wait(), timeout=2.0)
+            except asyncio.TimeoutError:
+                pass
 
     async def _connect_modem(self) -> None:
         ch, cp = parse_hostport(self.profile.modem_cmd)
@@ -500,6 +573,10 @@ class Clerk:
             if upper.startswith(("CONNECT", "CQFRAME", "CQ ")):
                 await self.bpq.send_cmd_line("BUSY")
                 return
+
+        if await self._forward_quoted_cmd_as_data(line, owner_ok=(self.owner == "bpq")):
+            return
+
         await self._modem_send_line(line)
 
     async def _handle_rp_command(self, client: RpClient, line: str) -> None:
@@ -545,7 +622,38 @@ class Clerk:
             if upper.startswith(("CONNECT", "CQFRAME", "CQ ")):
                 await client.send_cmd_line("BUSY")
                 return
+
+        if await self._forward_quoted_cmd_as_data(
+            line, owner_ok=(self.owner == owner_token)
+        ):
+            return
+
         await self._modem_send_line(line)
+
+    async def _forward_quoted_cmd_as_data(self, line: str, owner_ok: bool) -> bool:
+        """If `line` is VARA quoted session text, write it to the modem data port.
+
+        Returns True when handled (caller must not also send it as a command).
+        """
+        payload = vara_quoted_payload(line)
+        if payload is None:
+            return False
+        if not owner_ok or self.modem_data_w is None or self.modem_data_w.is_closing():
+            LOG.warning(
+                "dropping quoted cmd (owner_ok=%s data_up=%s): %s",
+                owner_ok,
+                self.modem_data_w is not None
+                and not self.modem_data_w.is_closing(),
+                line[:80],
+            )
+            return True
+        data = payload.encode("utf-8", "replace")
+        if not data.endswith(b"\r") and not data.endswith(b"\n"):
+            data += b"\r"
+        LOG.info("quoted cmd → modem data (%d bytes)", len(data))
+        self.modem_data_w.write(data)
+        await self.modem_data_w.drain()
+        return True
 
     async def _handle_modem_line(self, line: str) -> None:
         LOG.info("modem ← %s", line)
@@ -562,11 +670,22 @@ class Clerk:
             await self._fanout_cmd(line)
             return
 
-        if upper.startswith("DISCONNECTED") or upper.startswith("WRONG"):
+        if upper.startswith("DISCONNECTED"):
             self._clear_ptt_watch()
             await self._fanout_cmd(line)
             if self.owner is not None:
                 await self._clear_owner("modem-disconnected")
+            return
+
+        # WRONG is a rejected *command*, not a link drop. linbpq sometimes sends
+        # session text as quoted cmd lines; opennmsmodem answers WRONG. Clearing
+        # owner here made the session look dead while CONNECTED stayed up.
+        if upper.startswith("WRONG"):
+            await self._fanout_cmd(line)
+            if self._awaiting_ptt_owner is not None:
+                self._clear_ptt_watch()
+                if self.owner is not None:
+                    await self._clear_owner("modem-wrong-before-connect")
             return
 
         await self._fanout_cmd(line)
@@ -605,6 +724,21 @@ class Clerk:
             peer,
             self.owner,
         )
+        side_name = "bpq" if side == "bpq" or rp_client is None else "rp"
+        now = datetime.now().strftime("%H:%M:%S")
+        self.last_inbound = {
+            "called": called or "?",
+            "peer": peer or "?",
+            "side": side_name,
+            "ts": now,
+        }
+        self.session = {
+            "called": called or "?",
+            "peer": peer or "?",
+            "side": side_name,
+            "since": now,
+        }
+        self._publish_status()
 
         if side == "bpq" or rp_client is None:
             await self.bpq.send_cmd_line(line)
@@ -619,16 +753,20 @@ class Clerk:
 
     @staticmethod
     def _call_matches(called: str, sign: str) -> bool:
-        """Exact call or SSID under sign (KG9NI-1 matches KG9NI-1; not bare KG9NI)."""
-        c, su = called.upper(), sign.upper()
-        return c == su or c.startswith(su + "-")
+        """Exact callsign match only.
+
+        Bare ``KG9NI`` must not steal ``KG9NI-1`` (BBS) onto the RP face. The old
+        ``startswith(sign + "-")`` rule did that: inbound KB9PVH→KG9NI-1 was routed
+        to Gateway, BPQ never saw CONNECTED, and the modem got Abort ~1s later.
+        """
+        return called.upper() == sign.upper()
 
     def _route_called(
         self, called: str, peer: str
     ) -> tuple[str, Optional[RpClient]]:
         """Return ('bpq', None) or ('rp', client)."""
         c = called.upper()
-        # Longer SSIDs first so KG9NI-2 wins over bare KG9NI.
+        # Longer SSIDs first (KG9NI-2 / KG9NI-3 before any shorter forms).
         rp_signs = sorted(self.profile.rp_callsigns, key=lambda s: -len(s))
         bpq_signs = sorted(self.profile.bpq_callsigns, key=lambda s: -len(s))
 
@@ -676,7 +814,21 @@ class Clerk:
 
     async def _refresh_listen(self) -> None:
         want = self.bpq.listen_wanted or self._any_rp_listen()
+        # linbpq often toggles Listen around BW changes. Applying LISTEN OFF to the
+        # real modem while a session is up makes opennmsmodem/VARA close the link
+        # (seen as Listen(false) → Closing mid-CONNECTED).
+        if not want and self.owner is not None:
+            # Protects bare KG9NI / KG9NI-1 KEYS-BBS sessions: linbpq often toggles
+            # Listen around BW/scan steps; applying OFF mid-session drops the link.
+            LOG.info(
+                "skip LISTEN OFF while session owner=%s (bpq_listen=%s rp_listen=%s)",
+                self.owner,
+                self.bpq.listen_wanted,
+                self._any_rp_listen(),
+            )
+            return
         await self._modem_send_line("LISTEN ON" if want else "LISTEN OFF")
+        self._publish_status()
 
     async def _set_pending_bpq(self, on: bool) -> None:
         if on and not self._pending_to_bpq:
@@ -706,6 +858,10 @@ class Clerk:
                 await self._busy_other_rp(cid, False)
         await self.bpq.send_cmd_line("BUSY OFF")
         await self._fanout_rp_cmd("BUSY OFF")
+        self.session = None
+        # Apply any Listen OFF that was deferred while the session was up.
+        await self._refresh_listen()
+        self._publish_status()
 
     def _arm_ptt_watch(self, owner_token: str) -> None:
         self._clear_ptt_watch()
