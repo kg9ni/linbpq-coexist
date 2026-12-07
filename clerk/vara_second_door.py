@@ -27,9 +27,10 @@ from typing import Optional
 
 LOG = logging.getLogger("vara-second-door")
 
-# UTC-day connection tallies (prototype: Data2G face first). Sidecar under logs/clerk-day/
-# so a clerk restart mid-day keeps the count. Face JSON also carries the same fields.
-DAY_TALLY_PROFILES = frozenset({"data2g-beta1"})
+# UTC-day connection tallies. Sidecar under logs/clerk-day/ so a clerk restart
+# mid-day keeps the count. Face JSON also carries the same fields.
+# ION left off for now (Ernie: Data2G → Mercury → OpenNMS).
+DAY_TALLY_PROFILES = frozenset({"data2g-beta1", "mercury", "opennms"})
 
 
 def utc_day_str() -> str:
