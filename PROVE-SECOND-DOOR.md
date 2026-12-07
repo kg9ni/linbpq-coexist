@@ -139,6 +139,7 @@ their CONNECT returns `BUSY`. **Only one TX owner.**
 | Gateway More modems | all four clerk URLs + Aether 8915; Listening KG9NI-2 |
 | P2P windows | one per clerk face, Listening KG9NI-3, companion off |
 | Inbound KG9NI-1 | linbpq BBS |
+| Inbound KG9NI-7 | linbpq Node |
 | Inbound KG9NI | linbpq (legacy terminal path) |
 | Inbound KG9NI-2 | Gateway |
 | Inbound KG9NI-3 | that modem’s P2P client |

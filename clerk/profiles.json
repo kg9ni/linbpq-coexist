@@ -8,7 +8,7 @@
     "rp_cmd": "127.0.0.1:28300",
     "rp_data": "127.0.0.1:28301",
     "rp_scheme": "mercury",
-    "bpq_callsigns": ["KG9NI-1", "KG9NI"],
+    "bpq_callsigns": ["KG9NI-1", "KG9NI-7", "KG9NI"],
     "rp_callsigns": ["KG9NI-2", "KG9NI-3"],
     "status_log_dir": "/home/kg9ni/mercury/logs"
   },
@@ -21,7 +21,7 @@
     "rp_cmd": "127.0.0.1:29200",
     "rp_data": "127.0.0.1:29201",
     "rp_scheme": "data2g",
-    "bpq_callsigns": ["KG9NI-1", "KG9NI"],
+    "bpq_callsigns": ["KG9NI-1", "KG9NI-7", "KG9NI"],
     "rp_callsigns": ["KG9NI-2", "KG9NI-3"]
   },
   "opennms": {
@@ -33,7 +33,7 @@
     "rp_cmd": "127.0.0.1:29300",
     "rp_data": "127.0.0.1:29301",
     "rp_scheme": "vara-hf",
-    "bpq_callsigns": ["KG9NI-1", "KG9NI"],
+    "bpq_callsigns": ["KG9NI-1", "KG9NI-7", "KG9NI"],
     "rp_callsigns": ["KG9NI-2", "KG9NI-3"]
   },
   "ion": {
@@ -45,7 +45,7 @@
     "rp_cmd": "127.0.0.1:28700",
     "rp_data": "127.0.0.1:28701",
     "rp_scheme": "vara-hf",
-    "bpq_callsigns": ["KG9NI-1", "KG9NI"],
+    "bpq_callsigns": ["KG9NI-1", "KG9NI-7", "KG9NI"],
     "rp_callsigns": ["KG9NI-2", "KG9NI-3"],
     "notes": "RP Modem scheme TBD when an ION adapter exists; face is still VARA-shaped."
   }
