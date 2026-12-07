@@ -32,6 +32,11 @@ owner + INTERLOCK).
 - Port 7 Data2G 0.6.1 — linbpq only
 - Two HF ports keying at once — never claimed
 
+## After closing / restarting a modem
+
+See [MODEM-RESTART-CHEATSHEET.txt](MODEM-RESTART-CHEATSHEET.txt)
+(also on the Desktop under **Modems/**).
+
 ## Prove
 
 See [PROVE-SECOND-DOOR.md](PROVE-SECOND-DOOR.md) §M (multi-RP + nirvana checklist).

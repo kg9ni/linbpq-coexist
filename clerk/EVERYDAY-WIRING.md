@@ -40,3 +40,10 @@ Or Desktop: **VARA Second Door** Mercury / Data2G / OpenNMS / ION.
 
 Data2G **0.6.1** on `:8600` stays a direct linbpq TNC. RadioPost does not answer there.
 Use Port 9 (beta1) + clerk for Data2G RadioPost paths.
+
+## After closing / restarting a modem
+
+Plain steps (modem → clerk → linbpq check → RPMI → Gateway → optional P2P):
+
+- Desktop: `Modems/KG9NI-MODEM-RESTART-CHEATSHEET.txt`
+- Repo copy: [MODEM-RESTART-CHEATSHEET.txt](../MODEM-RESTART-CHEATSHEET.txt)
