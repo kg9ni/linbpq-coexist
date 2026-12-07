@@ -546,9 +546,26 @@ class Clerk:
                 break
             if not chunk:
                 break
-            if self.owner == f"rp:{client.cid}" and self.modem_data_w is not None:
-                self.modem_data_w.write(chunk)
-                await self.modem_data_w.drain()
+            owner_token = f"rp:{client.cid}"
+            if self.owner != owner_token:
+                # Silent drops here starve RadioPost HELLO (session hangs; modem tx 0 B).
+                LOG.warning(
+                    "drop %s data %s B (owner=%s) — not forwarded to modem",
+                    client.label,
+                    len(chunk),
+                    self.owner or "-",
+                )
+                continue
+            if self.modem_data_w is None or self.modem_data_w.is_closing():
+                LOG.warning(
+                    "drop %s data %s B (modem data port down)",
+                    client.label,
+                    len(chunk),
+                )
+                continue
+            self.modem_data_w.write(chunk)
+            await self.modem_data_w.drain()
+            LOG.info("%s data → modem: %s B", client.label, len(chunk))
 
     async def _modem_cmd_loop(self) -> None:
         assert self.modem_cmd_r is not None
@@ -624,7 +641,14 @@ class Clerk:
         if upper.startswith("MYCALL"):
             parts = line.split()
             self.bpq.mycalls = [p.upper() for p in parts[1:]]
-            await self._push_modem_mycall()
+            # Keep local union updated, but do not rewrite modem MYCALL while
+            # another face owns the air (Gateway/client mux poke mid-session).
+            if self.owner is None or self.owner == "bpq":
+                await self._push_modem_mycall()
+            else:
+                LOG.debug(
+                    "defer bpq MYCALL push while owner=%s", self.owner
+                )
             await self.bpq.send_cmd_line("OK")
             return
 
@@ -639,6 +663,13 @@ class Clerk:
             return
 
         if upper.startswith("DISCONNECT") or upper.startswith("ABORT"):
+            if self.owner is not None and self.owner != "bpq":
+                LOG.warning(
+                    "ignore bpq %s (owner=%s)",
+                    line.strip().split()[0],
+                    self.owner,
+                )
+                return
             self._clear_ptt_watch()
             await self._modem_send_line(line)
             return
@@ -647,6 +678,8 @@ class Clerk:
             if upper.startswith(("CONNECT", "CQFRAME", "CQ ")):
                 await self.bpq.send_cmd_line("BUSY")
                 return
+            LOG.debug("ignore bpq cmd while owner=%s: %s", self.owner, line[:80])
+            return
 
         if await self._forward_quoted_cmd_as_data(line, owner_ok=(self.owner == "bpq")):
             return
@@ -671,7 +704,14 @@ class Clerk:
         if upper.startswith("MYCALL"):
             parts = line.split()
             client.mycalls = [p.upper() for p in parts[1:]]
-            await self._push_modem_mycall()
+            if self.owner is None or self.owner == owner_token:
+                await self._push_modem_mycall()
+            else:
+                LOG.debug(
+                    "defer %s MYCALL push while owner=%s",
+                    client.label,
+                    self.owner,
+                )
             await client.send_cmd_line("OK")
             return
 
@@ -688,6 +728,17 @@ class Clerk:
             return
 
         if upper.startswith("DISCONNECT") or upper.startswith("ABORT"):
+            # Only the session owner (or no owner yet) may tear the modem down.
+            # A listening Gateway on another RP face used to kill outbound calls
+            # (~20 ms after CONNECTED) when clerk forwarded its DISCONNECT ungarded.
+            if self.owner is not None and self.owner != owner_token:
+                LOG.warning(
+                    "ignore %s %s (owner=%s)",
+                    client.label,
+                    line.strip().split()[0],
+                    self.owner,
+                )
+                return
             self._clear_ptt_watch()
             await self._modem_send_line(line)
             return
@@ -696,6 +747,14 @@ class Clerk:
             if upper.startswith(("CONNECT", "CQFRAME", "CQ ")):
                 await client.send_cmd_line("BUSY")
                 return
+            # Non-owner must not poke the live modem (LISTEN/BW/MYCALL/SN chatter).
+            LOG.debug(
+                "ignore %s cmd while owner=%s: %s",
+                client.label,
+                self.owner,
+                line[:80],
+            )
+            return
 
         if await self._forward_quoted_cmd_as_data(
             line, owner_ok=(self.owner == owner_token)
@@ -934,7 +993,8 @@ class Clerk:
         await self.bpq.send_cmd_line("BUSY OFF")
         await self._fanout_rp_cmd("BUSY OFF")
         self.session = None
-        # Apply any Listen OFF that was deferred while the session was up.
+        # Apply Listen / MYCALL deferred while another face owned the air.
+        await self._push_modem_mycall()
         await self._refresh_listen()
         self._publish_status()
 
@@ -1062,12 +1122,24 @@ async def amain(argv: list[str]) -> int:
     ap.add_argument("--profile", default="mercury", help="name in profiles.json")
     ap.add_argument("--profiles", type=Path, default=here / "profiles.json")
     ap.add_argument("-v", "--verbose", action="store_true")
+    ap.add_argument(
+        "--log-file",
+        type=Path,
+        default=None,
+        help="also append clerk lines here (face tags: who sent DISCONNECT)",
+    )
     args = ap.parse_args(argv)
 
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
+    if args.log_file is not None:
+        args.log_file.parent.mkdir(parents=True, exist_ok=True)
+        handlers.append(logging.FileHandler(args.log_file, encoding="utf-8"))
     logging.basicConfig(
         level=logging.DEBUG if args.verbose else logging.INFO,
         format="%(asctime)s %(levelname)s %(message)s",
         datefmt="%H:%M:%S",
+        handlers=handlers,
+        force=True,
     )
     profile = Profile.load(args.profile, args.profiles)
     clerk = Clerk(profile)
