@@ -1,0 +1,31 @@
+Subject: [PATCH] VARA: do not freeze RIGCONTROL scan on energy BUSY (CDBusy)
+
+Stock case-6 scan permission holds the dial while CDBusy or PTTState or
+ConnectPending. On a live HF band, DRIVER=VARA hosts (OpenNMS, Data2G, …)
+flap BUSY ON/OFF from channel energy that is not addressed to us, so the
+shared INTERLOCK group parks the dial.
+
+Hold only while we are transmitting (PTTState) or ConnectPending is set
+(PENDING, or the 0002 PTT bridge). Leave Busy / BusyHold Channel State UI
+alone — this change is scan permission only.
+
+Apply with: python3 bin/apply-patch-0006-scan-ignore-cdbusy.py VARA.c
+(CRLF-safe; VARA.c is CRLF). Do not re-apply superseded 0001.
+
+See DESIGN.md and QUIET-WINDOW.md.
+
+--- a/upstream/VARA.c
++++ b/upstream/VARA.c
+@@ -1432,9 +1432,11 @@
+ 		{
+ 			int hold = 0;
+ 
+-			/* Still hearing someone, or we are transmitting: stay on this frequency. */
+-			if ((TNC->BusyFlags & CDBusy) || TNC->PTTState)
++			/* coexist 0006: scan ignores CDBusy - energy BUSY is not for-us.
++			   Stay parked only while we are keying (PTTState) or ConnectPending
++			   (PENDING / PTT bridge from 0002). Channel State Busy UI unchanged. */
++			if (TNC->PTTState)
+ 				hold = 1;
+ 
+ 			if (TNC->ConnectPending)

@@ -1,0 +1,15 @@
+From: KG9NI station notes
+Subject: [PATCH] VARA web: show Incoming call (PENDING) before CONNECTED
+
+Stock leaves Driver Window "Free" and the node page "No modem is in a contact"
+during PENDING even while the modem is answering (PTT). Field note 2026-12-07:
+K7EK called Mercury; ~2 minutes of PENDING/ACCEPT before CONNECTED.
+
+Apply with:
+
+  python3 bin/apply-patch-0005-pending-visible.py \
+    work/upstream-build/VARA.c work/upstream-build/HTTPcode.c
+
+(BUILD.md does that after 0002-0004.) VARA.c / HTTPcode.c use CRLF.
+
+No attribution or credit needed if anyone else finds this useful.

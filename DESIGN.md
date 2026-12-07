@@ -71,6 +71,12 @@ Data2G’s own docs ([`pending-header.md`](/home/kg9ni/src/Data2G/docs/pending-h
 
 **Implication for coexist:** Do **not** copy “BUSY → ConnectPending” from the mistaken 0001 model. Prefer **(1)** Aether **`radio.hold` → `PENDING`** where the app can ask; **(2)** linbpq **PTT bridging (0002)** for gaps between modem TX bursts; **(3)** optional future Aether work to emit **session-scoped** holds (lease / listening) like Data2G’s discriminating `PENDING`, rather than flappy energy `BUSY`.
 
+**2026-12-07 field note — stock `CDBusy` still parks scan:** Even without 0001, case-6
+scan permission holds the dial while `BusyFlags & CDBusy`. OpenNMS/Data2G energy BUSY
+on a shared INTERLOCK group freezes the dial on strangers’ traffic. Trial **0006** drops
+`CDBusy` from that hold check; UI Busy/BusyHold unchanged; PENDING + PTTState + 0002
+ConnectPending still park the dial when the activity is ours.
+
 ---
 
 ## Original design note — BUSY → ConnectPending (0001, withdrawn)

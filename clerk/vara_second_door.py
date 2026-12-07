@@ -208,6 +208,9 @@ class Clerk:
         # Single TX owner: "bpq" | "rp:<cid>" | None
         self.owner: Optional[str] = None
         self._pending_to_bpq = False
+        # Modem reported PENDING (inbound handshake) before CONNECTED.
+        # Protect LISTEN OFF / scan steps until CONNECTED, CANCELPENDING, or drop.
+        self._modem_pending = False
         self._lock = asyncio.Lock()
         self._servers: list[asyncio.AbstractServer] = []
         self._tasks: list[asyncio.Task] = []
@@ -360,6 +363,7 @@ class Clerk:
                 "rp_listen": any(x.get("listen") for x in rp),
                 "modem_up": self.modem_cmd_w is not None
                 and not self.modem_cmd_w.is_closing(),
+                "pending": self._modem_pending,
                 "session": self.session,
                 "last_inbound": self.last_inbound,
             }
@@ -794,8 +798,23 @@ class Clerk:
 
         m = CONNECTED_RE.match(line.strip()) or CONNECTED_ONE_RE.match(line.strip())
         if m:
+            self._modem_pending = False
             self._clear_ptt_watch()
             await self._on_connected(line, m)
+            return
+
+        if upper.startswith("PENDING"):
+            if not self._modem_pending:
+                LOG.info("modem PENDING (inbound handshake; hold LISTEN ON)")
+            self._modem_pending = True
+            self._publish_status()
+            await self._fanout_cmd(line)
+            return
+
+        if upper.startswith("CANCELPENDING"):
+            self._modem_pending = False
+            self._publish_status()
+            await self._fanout_cmd(line)
             return
 
         if upper.startswith("PTT ON"):
@@ -804,6 +823,7 @@ class Clerk:
             return
 
         if upper.startswith("DISCONNECTED"):
+            self._modem_pending = False
             self._clear_ptt_watch()
             await self._fanout_cmd(line)
             if self.owner is not None:
@@ -978,6 +998,15 @@ class Clerk:
             LOG.info(
                 "skip LISTEN OFF while session owner=%s (bpq_listen=%s rp_listen=%s)",
                 self.owner,
+                self.bpq.listen_wanted,
+                rp_listen,
+            )
+            return
+        # Same idea before CONNECTED: PENDING means the modem is answering a call.
+        # Scan LISTEN OFF here aborts the handshake (Mercury/K7EK 2026-12-07).
+        if not want and self._modem_pending:
+            LOG.info(
+                "skip LISTEN OFF while modem PENDING (bpq_listen=%s rp_listen=%s)",
                 self.bpq.listen_wanted,
                 rp_listen,
             )

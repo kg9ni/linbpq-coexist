@@ -15,16 +15,16 @@ A short stretch with **no important traffic** on the node (no BBS session
 you care about, no HF connect in progress). We briefly stop everyday linbpq,
 start the trial copy, watch the dial, then put everyday linbpq back.
 
-## Current status (2026-12-06)
+## Current status (2026-12-07)
 
 - Stock fingerprint: still OK (`pristine/live-path.sha256`).
-- Stock linbpq64: **restored and running** after the quiet-band check
-  (`bin/run-trial.sh stop`; fingerprint OK).
-- Quiet-band check (**P2**): **PASSED** — dial **steps** when quiet; **no**
-  `BUSY ON (scan lock…)` pin from band energy alone (0002 behavior).
-- PTT mid-session prove (**P3**): **PENDING** until a real TX / session window
-  with actual PTT traffic (little HF traffic right now; nothing to evaluate
-  the bridge against yet).
+- **Trial running** (`bin/run-trial.sh start`): `linbpq64-coexist` with
+  **0002–0006** (PENDING visible; scan ignores energy BUSY). Everyday stock untouched.
+- Quiet-band check (**P2**, 2026-12-06): **PASSED** under 0002 — dial **steps** when quiet.
+  Re-prove after **0006**: dial should keep stepping through OpenNMS/Data2G **BUSY ON/OFF**
+  flaps unless PENDING / PTT / a live session holds it.
+- PTT mid-session prove (**P3**): **PENDING** until a real TX / session window.
+- To restore stock: `bin/run-trial.sh stop`.
 
 ## Before the swap (one-time after each rebuild)
 
