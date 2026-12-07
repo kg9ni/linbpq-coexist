@@ -21,11 +21,19 @@ import signal
 import sys
 import itertools
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
 LOG = logging.getLogger("vara-second-door")
+
+# UTC-day connection tallies (prototype: Data2G face first). Sidecar under logs/clerk-day/
+# so a clerk restart mid-day keeps the count. Face JSON also carries the same fields.
+DAY_TALLY_PROFILES = frozenset({"data2g-beta1"})
+
+
+def utc_day_str() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 CONNECTED_RE = re.compile(
     r"^CONNECTED\s+(\S+)\s+(\S+)", re.IGNORECASE
@@ -214,6 +222,14 @@ class Clerk:
             Path(__file__).resolve().parent.parent / "logs" / "clerk-face"
             / f"{self.profile.name}.json"
         )
+        self._day_path = (
+            Path(__file__).resolve().parent.parent / "logs" / "clerk-day"
+            / f"{self.profile.name}.json"
+        )
+        self.utc_day = utc_day_str()
+        self.connections_today = 0
+        if self.profile.name in DAY_TALLY_PROFILES:
+            self._load_day_tally()
 
     def _rp_by_id(self, cid: int) -> Optional[RpClient]:
         for c in self.rp_clients:
@@ -256,10 +272,64 @@ class Clerk:
             MAX_RP_CLIENTS,
         )
 
+    def _load_day_tally(self) -> None:
+        """Restore UTC-day connection count from sidecar (survives clerk restart)."""
+        self.utc_day = utc_day_str()
+        self.connections_today = 0
+        try:
+            raw = json.loads(self._day_path.read_text())
+        except (OSError, json.JSONDecodeError):
+            return
+        if not isinstance(raw, dict):
+            return
+        if str(raw.get("utc_day") or "") != self.utc_day:
+            return
+        try:
+            self.connections_today = max(0, int(raw.get("connections_today") or 0))
+        except (TypeError, ValueError):
+            self.connections_today = 0
+
+    def _roll_day_if_needed(self) -> None:
+        today = utc_day_str()
+        if today == self.utc_day:
+            return
+        self.utc_day = today
+        self.connections_today = 0
+
+    def _persist_day_tally(self) -> None:
+        if self.profile.name not in DAY_TALLY_PROFILES:
+            return
+        try:
+            self._day_path.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "profile": self.profile.name,
+                "utc_day": self.utc_day,
+                "connections_today": self.connections_today,
+            }
+            self._day_path.write_text(json.dumps(payload, indent=None) + "\n")
+        except OSError as err:
+            LOG.debug("day tally persist failed: %s", err)
+
+    def _note_connection(self) -> None:
+        """Count one radio CONNECTED for today's UTC day (Data2G prototype)."""
+        if self.profile.name not in DAY_TALLY_PROFILES:
+            return
+        self._roll_day_if_needed()
+        self.connections_today += 1
+        self._persist_day_tally()
+        LOG.info(
+            "day tally %s utc_day=%s connections_today=%s",
+            self.profile.name,
+            self.utc_day,
+            self.connections_today,
+        )
+
     def _publish_status(self) -> None:
         """Write a tiny JSON snapshot for the KG9NI modem lamp window."""
         try:
             self._status_path.parent.mkdir(parents=True, exist_ok=True)
+            if self.profile.name in DAY_TALLY_PROFILES:
+                self._roll_day_if_needed()
             rp = []
             for c in self.rp_clients:
                 if not c.cmd_up:
@@ -293,6 +363,10 @@ class Clerk:
                 "session": self.session,
                 "last_inbound": self.last_inbound,
             }
+            if self.profile.name in DAY_TALLY_PROFILES:
+                payload["utc_day"] = self.utc_day
+                payload["connections_today"] = self.connections_today
+                self._persist_day_tally()
             self._status_path.write_text(json.dumps(payload, indent=None) + "\n")
         except OSError as err:
             LOG.debug("status publish failed: %s", err)
@@ -738,6 +812,7 @@ class Clerk:
             "side": side_name,
             "since": now,
         }
+        self._note_connection()
         self._publish_status()
 
         if side == "bpq" or rp_client is None:
