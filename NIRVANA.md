@@ -22,7 +22,9 @@ owner + INTERLOCK).
    - `127.0.0.1:18622` (OpenNMS clerk)
    - `127.0.0.1:18623` (ION clerk)  
    Start adapters: `bin/start-clerk-rpmi-adapters.sh`  
-   (Do not use `8620` — that is the lease panel.)
+   (Do not use `8620` — that is the lease panel.)  
+   Port map / don’t confuse with `:9200` or old `8612`:
+   [CLERK-RPMI-PORTS.txt](CLERK-RPMI-PORTS.txt).
 3. **P2P clients** — one window per modem (Desktop **RadioPost P2P All Clerk Faces** or
    per-modem Second Door launchers). Companion hold **off** on clerk faces.
 4. **Aether** Port 5 stays the native dual door for Gateway idle + linbpq scan.

@@ -1,0 +1,78 @@
+KG9NI — Don’t confuse these Data2G / RPMI ports
+===============================================
+One page. Same idea for Mercury / OpenNMS / ION (ports differ; see table).
+
+What “RPMI” is
+--------------
+RPMI is Facundo’s RadioPost modem-plug language (RP-4).
+The program is his: radiopost-vara, radiopost-mercury, etc.
+
+What we did on this station
+---------------------------
+We did NOT invent a second RPMI.
+We start HIS adapter, but aim it at our second-door CLERK face
+(so linbpq and RadioPost can share), on ports WE chose (18620–18623).
+
+
+Data2G — three paths people mix up
+----------------------------------
+A) Everyday with clerk (PREFERRED for Gateway More modems)
+   Gateway types:     127.0.0.1:18621
+   That adapter talks to clerk RP face:  127.0.0.1:29200
+   Clerk owns real Data2G:               127.0.0.1:9200
+   linbpq uses clerk BPQ face:           127.0.0.1:19200
+   Start:  linbpq-coexist/bin/start-clerk-rpmi-adapters.sh
+   Terminal title:  “RPMI Data2G clerk”
+
+B) RadioPost CLIENT / P2P on the clerk (no 18621 needed)
+   Modem string:   data2g://127.0.0.1:29200
+   Companion hold: OFF on clerk faces
+   Still uses the clerk; does NOT steal :9200 from linbpq.
+
+C) Exclusive / old take-turns (clerk must be STOPPED)
+   Modem:          data2g://127.0.0.1:9200
+   or old adapter: 127.0.0.1:8612  → real :9200
+   Start:          station-kg9ni/bin/start-rp-data2g-beta1.sh
+   This STEALS Port 9 from linbpq. Only when that port is idle
+   and you are not running the Data2G second-door clerk.
+
+
+Quick “which number am I looking at?”
+-------------------------------------
+  18621  → our Gateway clerk RPMI (safe beside linbpq)
+  29200  → clerk RadioPost face (client data2g://… here)
+  19200  → clerk linbpq face
+  9200   → REAL Data2G modem (clerk owns this when clerk is up)
+  8612   → OLD tools adapter to REAL :9200 (borrow / exclusive)
+  8620   → RadioPost CLIENT web panel (NOT a modem — never type in Modem)
+  8615   → Aether lease client adapter (everyday Aether client path)
+  8915   → Aether control (Gateway primary Modem ws://127.0.0.1:8915/v1)
+
+
+All four clerk RPMI listen ports (Gateway More modems)
+------------------------------------------------------
+  127.0.0.1:18620  Mercury clerk   → :28300
+  127.0.0.1:18621  Data2G clerk    → :29200
+  127.0.0.1:18622  OpenNMS clerk   → :29300
+  127.0.0.1:18623  ION clerk       → :28700
+
+Author binary examples (same tools folder):
+  radiopost-mercury --listen 127.0.0.1:18620 --mercury 127.0.0.1:28300
+  radiopost-vara --data2g --listen 127.0.0.1:18621 --vara 127.0.0.1:29200
+
+
+Rule of thumb
+-------------
+• Numbers in the 1862x range = clerk path (share with linbpq).
+• :9200 / :8300 / :9300 / :8700 = real modem plugs (clerk owns them when up).
+• 8612 / 8610 = old exclusive adapters — not everyday with clerks.
+• Never put 8620 or 8621 in Modem.
+
+
+Related
+-------
+Modem restart:     Desktop/Modems/KG9NI-MODEM-RESTART-CHEATSHEET.txt
+                   linbpq-coexist/MODEM-RESTART-CHEATSHEET.txt
+Client modem sheet: Desktop/Modems/RadioPost-CLIENT-MODEM-CHEATSHEET.txt
+Gateway More modems: RadioPost-gateway/GATEWAY-MORE-MODEMS-CLERKS.md
+Nirvana:             linbpq-coexist/NIRVANA.md

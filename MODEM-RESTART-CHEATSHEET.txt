@@ -153,6 +153,12 @@ If something still looks wrong
   and put Modem back to 127.0.0.1:8615 when finished.
 
 
+Don’t confuse clerk RPMI vs real modem / old adapters
+-----------------------------------------------------
+Desktop/Modems/KG9NI-CLERK-RPMI-PORTS.txt
+(same text: linbpq-coexist/CLERK-RPMI-PORTS.txt)
+
+
 More detail
 -----------
 Everyday dual-waiter:  /home/kg9ni/RadioPost-gateway/STATION-EVERYDAY.md
