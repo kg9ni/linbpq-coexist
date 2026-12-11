@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Station selector — mockup</title>
+  <style>
+    :root {
+      --bg: #0f1a14;
+      --panel: #1a2a20;
+      --ink: #e8f0ea;
+      --muted: #9bb0a2;
+      --accent: #3d9b6a;
+      --accent-soft: #b8f0c8;
+      --warn: #c47b3a;
+      --danger: #b54a4a;
+      --line: #2c4034;
+      --help-bg: #132017;
+      --touch: 48px;
+      --page-pad: 1rem;
+      --max-w: 28rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(1100px 520px at 12% -8%, #243d2e, var(--bg));
+      color: var(--ink);
+      min-height: 100vh;
+      padding: var(--page-pad);
+      padding-bottom: 2.5rem;
+    }
+    .page { max-width: var(--max-w); margin: 0 auto; }
+    .banner {
+      font-size: 0.78rem;
+      color: var(--warn);
+      border: 1px dashed color-mix(in srgb, var(--warn) 55%, var(--line));
+      background: color-mix(in srgb, var(--warn) 12%, transparent);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      margin-bottom: 0.85rem;
+      line-height: 1.35;
+    }
+    header.top { margin-bottom: 0.85rem; }
+    h1 { font-size: 1.35rem; margin: 0 0 0.2rem; letter-spacing: 0.02em; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .status {
+      background: color-mix(in srgb, var(--panel) 92%, black);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.85rem 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+    .status-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 0.35rem;
+    }
+    .status-main {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 0.35rem;
+    }
+    .status-main .dot {
+      display: inline-block;
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 0.4rem;
+      vertical-align: middle;
+    }
+    .status-main.busy .dot { background: var(--warn); }
+    .status-main.fail .dot { background: var(--danger); }
+    .status-meta { color: var(--muted); font-size: 0.85rem; margin: 0; line-height: 1.4; }
+    section {
+      background: color-mix(in srgb, var(--panel) 92%, black);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem;
+      margin-bottom: 0.85rem;
+    }
+    h2 {
+      font-size: 0.82rem;
+      margin: 0 0 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .stance-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .stance {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      min-height: var(--touch);
+      border: 1px solid var(--line);
+      background: #243528;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 0.75rem 0.85rem;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 2rem 1fr;
+      gap: 0.35rem 0.65rem;
+      align-items: start;
+    }
+    .stance .num {
+      font-weight: 700;
+      color: var(--accent-soft);
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+    .stance .title { font-weight: 600; line-height: 1.25; }
+    .stance .hint {
+      grid-column: 2;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .stance[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 22%, #243528);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+    }
+    .stance:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.55rem;
+    }
+    .chip {
+      appearance: none;
+      min-height: 2.5rem;
+      border: 1px solid var(--line);
+      background: #1e3226;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent-soft);
+      background: color-mix(in srgb, var(--accent) 18%, #1e3226);
+    }
+    .chip:disabled { opacity: 0.4; cursor: not-allowed; }
+    .opt-note { color: var(--muted); font-size: 0.82rem; margin: 0.15rem 0 0; line-height: 1.35; }
+    label.check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-top: 0.65rem;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+    label.check input { width: 1.15rem; height: 1.15rem; margin-top: 0.1rem; accent-color: var(--accent); }
+    .actions { display: flex; flex-direction: column; gap: 0.5rem; }
+    button.primary, button.secondary, a.btn {
+      appearance: none;
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      min-height: var(--touch);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--line);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #06140c;
+      border-color: color-mix(in srgb, var(--accent) 70%, black);
+    }
+    button.primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    button.secondary, a.btn {
+      background: #243528;
+      color: var(--ink);
+    }
+    a.btn.open-digi {
+      border-color: var(--accent);
+      color: var(--accent-soft);
+      display: none;
+    }
+    a.btn.open-digi.show { display: block; }
+    .toast {
+      display: none;
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      background: var(--help-bg);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+    .toast.show { display: block; }
+    .toast.ok { border-color: var(--accent); }
+    .toast.warn { border-color: var(--warn); color: #f0d4b0; }
+    footer {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin-top: 0.5rem;
+    }
+    @media (min-width: 768px) {
+      :root { --max-w: 36rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <p class="banner">
+      <strong>Mockup only</strong> — nothing talks to the Pi or the radio.
+      Open this file in a browser to try the layout. Real Apply would call
+      <code>station-stance.sh</code> later.
+    </p>
+
+    <header class="top">
+      <h1>KG9NI-5 station</h1>
+      <p class="sub">Choose how the Pi should run, then Apply</p>
+    </header>
+
+    <div class="status" id="statusBox" aria-live="polite">
+      <p class="status-label">Current stance</p>
+      <p class="status-main" id="statusMain"><span class="dot" aria-hidden="true"></span><span id="statusName">LinBPQ (default)</span></p>
+      <p class="status-meta" id="statusMeta">Mock status · Wi‑Fi AP KG9NI-5 · panel at http://10.42.0.1:9090/ · never transmits</p>
+    </div>
+
+    <section>
+      <h2>Operating stance</h2>
+      <div class="stance-list" role="group" aria-label="Operating stance">
+        <button type="button" class="stance" data-stance="linbpq" aria-pressed="true">
+          <span class="num">1</span>
+          <span class="title">LinBPQ</span>
+          <p class="hint">Packet BBS / node — safe default after boot</p>
+        </button>
+        <button type="button" class="stance" data-stance="radiopost" aria-pressed="false">
+          <span class="num">2</span>
+          <span class="title">RadioPost</span>
+          <p class="hint">Stops LinBPQ · pick Aether or Mercury below</p>
+        </button>
+        <button type="button" class="stance" data-stance="digi" aria-pressed="false">
+          <span class="num">3</span>
+          <span class="title">Digital apps</span>
+          <p class="hint">fldigi now · WSJT‑X / JS8 later · screen over Wi‑Fi</p>
+        </button>
+        <button type="button" class="stance" data-stance="aprs" aria-pressed="false" disabled title="Not built yet">
+          <span class="num">4</span>
+          <span class="title">APRS</span>
+          <p class="hint">Future — not available yet</p>
+        </button>
+      </div>
+    </section>
+
+    <section id="optionsSection">
+      <h2>Options (before Apply)</h2>
+
+      <div id="radiopostOpts" hidden>
+        <p class="opt-note">RadioPost modem (one only)</p>
+        <div class="opt-row" role="group" aria-label="RadioPost modem">
+          <button type="button" class="chip" data-rp="aether" aria-pressed="true">Aether</button>
+          <button type="button" class="chip" data-rp="mercury" aria-pressed="false">Mercury</button>
+        </div>
+      </div>
+
+      <div id="digiOpts" hidden>
+        <p class="opt-note">Screen profile for the digi window</p>
+        <div class="opt-row" role="group" aria-label="Screen profile">
+          <button type="button" class="chip" data-screen="phone" aria-pressed="false">phone</button>
+          <button type="button" class="chip" data-screen="phone-land" aria-pressed="false">phone-land</button>
+          <button type="button" class="chip" data-screen="ipad" aria-pressed="true">ipad</button>
+        </div>
+        <p class="opt-note">Digi app</p>
+        <div class="opt-row" role="group" aria-label="Digi app">
+          <button type="button" class="chip" data-digi="fldigi" aria-pressed="true">fldigi</button>
+          <button type="button" class="chip" data-digi="wsjtx" aria-pressed="false" disabled title="Later">WSJT‑X (later)</button>
+          <button type="button" class="chip" data-digi="js8" aria-pressed="false" disabled title="Later">JS8 (later)</button>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="openNovnc" checked />
+          <span>After Apply, show the Open digi screen button (noVNC in Safari)</span>
+        </label>
+      </div>
+
+      <p class="opt-note" id="linbpqNote">No extra options for LinBPQ — Apply restores the packet station.</p>
+    </section>
+
+    <section>
+      <h2>Apply</h2>
+      <div class="actions">
+        <button type="button" class="primary" id="applyBtn">Apply stance</button>
+        <a class="btn open-digi" id="openDigi" href="#" target="_blank" rel="noopener">Open digi screen</a>
+        <button type="button" class="secondary" id="homeBtn">Return to LinBPQ</button>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+
+    <footer>
+      Design mockup for the stance selector panel. Real page would reuse the
+      admin service on port 9090 with the same LinBPQ web login. Panel never keys the radio.
+      See <code>stance-selector-panel.md</code> in this folder.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var stance = "linbpq";
+      var rpModem = "aether";
+      var screen = "ipad";
+      var digiApp = "fldigi";
+      var applied = "linbpq";
+
+      var statusName = document.getElementById("statusName");
+      var statusMain = document.getElementById("statusMain");
+      var statusMeta = document.getElementById("statusMeta");
+      var toast = document.getElementById("toast");
+      var openDigi = document.getElementById("openDigi");
+      var radiopostOpts = document.getElementById("radiopostOpts");
+      var digiOpts = document.getElementById("digiOpts");
+      var linbpqNote = document.getElementById("linbpqNote");
+
+      function labelFor(id) {
+        if (id === "linbpq") return "LinBPQ (default)";
+        if (id === "radiopost-aether") return "RadioPost · Aether";
+        if (id === "radiopost-mercury") return "RadioPost · Mercury";
+        if (id.indexOf("digi-") === 0) return "Digital · " + id.replace("digi-", "") + " · " + screen;
+        return id;
+      }
+
+      function commandForApply() {
+        if (stance === "linbpq") return "station-stance.sh linbpq";
+        if (stance === "radiopost") return "station-stance.sh radiopost-" + rpModem;
+        if (stance === "digi") return "DIGI_SCREEN=" + screen + " station-stance.sh digi-" + digiApp;
+        return "(none)";
+      }
+
+      function appliedId() {
+        if (stance === "linbpq") return "linbpq";
+        if (stance === "radiopost") return "radiopost-" + rpModem;
+        if (stance === "digi") return "digi-" + digiApp;
+        return stance;
+      }
+
+      function showToast(text, kind) {
+        toast.textContent = text;
+        toast.className = "toast show" + (kind ? " " + kind : "");
+      }
+
+      function refreshOptions() {
+        radiopostOpts.hidden = stance !== "radiopost";
+        digiOpts.hidden = stance !== "digi";
+        linbpqNote.hidden = stance !== "linbpq";
+      }
+
+      function setPressed(groupSelector, attr, value) {
+        document.querySelectorAll(groupSelector).forEach(function (btn) {
+          if (btn.disabled) return;
+          btn.setAttribute("aria-pressed", btn.getAttribute(attr) === value ? "true" : "false");
+        });
+      }
+
+      document.querySelectorAll(".stance").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (btn.disabled) return;
+          stance = btn.getAttribute("data-stance");
+          document.querySelectorAll(".stance").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          refreshOptions();
+          openDigi.classList.remove("show");
+          showToast("Selected: " + btn.querySelector(".title").textContent + "\nReady — tap Apply when you want the simulated switch.", "ok");
+        });
+      });
+
+      document.querySelectorAll("[data-rp]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          rpModem = btn.getAttribute("data-rp");
+          setPressed("[data-rp]", "data-rp", rpModem);
+        });
+      });
+
+      document.querySelectorAll("[data-screen]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          screen = btn.getAttribute("data-screen");
+          setPressed("[data-screen]", "data-screen", screen);
+        });
+      });
+
+      document.getElementById("applyBtn").addEventListener("click", function () {
+        var id = appliedId();
+        var cmd = commandForApply();
+        statusMain.className = "status-main busy";
+        statusName.textContent = "Switching…";
+        statusMeta.textContent = "Mock Apply · would run: " + cmd;
+        showToast("Simulated Apply (no Pi):\n" + cmd + "\n\nOn a real Pi this would take stance.lock, stop other owners, then fail closed to LinBPQ if something went wrong.", "warn");
+
+        window.setTimeout(function () {
+          applied = id;
+          statusMain.className = "status-main";
+          statusName.textContent = labelFor(id);
+          statusMeta.textContent = "Mock · active-stance=" + id + " · lock free · panel never transmits";
+          showToast("Simulated OK: active-stance=" + id + "\n(No radio was keyed.)", "ok");
+          var wantNovnc = document.getElementById("openNovnc").checked;
+          if (stance === "digi" && wantNovnc) {
+            openDigi.href = "http://10.42.0.1:6080/vnc.html?autoconnect=1&resize=scale&reconnect=true&show_dot=false&quality=6&compression=2";
+            openDigi.classList.add("show");
+          } else {
+            openDigi.classList.remove("show");
+          }
+        }, 650);
+      });
+
+      document.getElementById("homeBtn").addEventListener("click", function () {
+        stance = "linbpq";
+        document.querySelectorAll(".stance").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-stance") === "linbpq" ? "true" : "false");
+        });
+        refreshOptions();
+        applied = "linbpq";
+        openDigi.classList.remove("show");
+        statusMain.className = "status-main";
+        statusName.textContent = labelFor("linbpq");
+        statusMeta.textContent = "Mock · returned to LinBPQ (fail-closed home)";
+        showToast("Simulated: digi-stop / stop-radiopost then station-stance.sh linbpq", "ok");
+      });
+
+      openDigi.addEventListener("click", function (e) {
+        e.preventDefault();
+        showToast("Mock only — on the real AP this would open:\n" + openDigi.getAttribute("href") + "\n\nLeave Enable Tx OFF in fldigi until you say OK.", "warn");
+      });
+
+      refreshOptions();
+    })();
+  </script>
+</body>
+</html>
